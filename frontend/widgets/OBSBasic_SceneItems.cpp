@@ -1278,6 +1278,94 @@ void OBSBasic::on_actionStretchToScreen_triggered()
 			  undo_redo, undo_redo, undo_data, redo_data);
 }
 
+static bool IsScreenCaptureSource(obs_source_t *source)
+{
+	static constexpr const char *captureIds[] = {
+		"game_capture",
+		"monitor_capture",
+		"window_capture",
+		"display_capture",
+		"screen_capture",
+		"xshm_input",
+		"xshm_input_v2",
+		"xcomposite_input",
+		"pipewire-desktop-capture-source",
+		"pipewire-window-capture-source",
+		"pipewire-screen-capture-source",
+	};
+
+	const char *id = obs_source_get_id(source);
+	if (!id) {
+		return false;
+	}
+	for (const char *captureId : captureIds) {
+		if (strcmp(id, captureId) == 0) {
+			return true;
+		}
+	}
+	return false;
+}
+
+struct CaptureStretch {
+	vec2 canvas;
+	int changed = 0;
+};
+
+static bool StretchCaptureItemToCanvas(obs_scene_t *, obs_sceneitem_t *item, void *param)
+{
+	auto *stretch = static_cast<CaptureStretch *>(param);
+	obs_source_t *source = obs_sceneitem_get_source(item);
+	if (!IsScreenCaptureSource(source)) {
+		return true;
+	}
+
+	obs_transform_info info;
+	obs_sceneitem_get_info2(item, &info);
+
+	const uint32_t topLeft = OBS_ALIGN_LEFT | OBS_ALIGN_TOP;
+	if (info.bounds_type == OBS_BOUNDS_STRETCH && vec2_close(&info.bounds, &stretch->canvas, 0.5f) &&
+	    info.pos.x == 0.0f && info.pos.y == 0.0f && info.rot == 0.0f && info.alignment == topLeft) {
+		return true;
+	}
+
+	vec2_zero(&info.pos);
+	vec2_set(&info.scale, 1.0f, 1.0f);
+	info.rot = 0.0f;
+	info.alignment = topLeft;
+	info.bounds_type = OBS_BOUNDS_STRETCH;
+	info.bounds_alignment = OBS_ALIGN_CENTER;
+	info.bounds = stretch->canvas;
+	obs_sceneitem_set_info2(item, &info);
+
+	blog(LOG_INFO, "Stretched capture source '%s' to the canvas", obs_source_get_name(source));
+	stretch->changed++;
+	return true;
+}
+
+/* Games running below the monitor resolution (e.g. 1440x1080 stretched to a
+ * 16:9 monitor by the GPU) are captured at their render size, which leaves
+ * bars in the recording unless the capture is stretched over the canvas. */
+void OBSBasic::StretchCaptureSourcesToCanvas()
+{
+	if (!config_get_bool(App()->GetUserConfig(), "BasicWindow", "StretchCaptureSources")) {
+		return;
+	}
+
+	OBSScene scene = GetCurrentScene();
+	obs_video_info ovi;
+	if (!scene || !obs_get_video_info(&ovi)) {
+		return;
+	}
+
+	CaptureStretch stretch;
+	vec2_set(&stretch.canvas, float(ovi.base_width), float(ovi.base_height));
+	obs_scene_enum_items(scene, StretchCaptureItemToCanvas, &stretch);
+
+	if (stretch.changed) {
+		SaveProject();
+	}
+}
+
 void OBSBasic::CenterSelectedSceneItems(const CenterType &centerType)
 {
 	QModelIndexList selectedItems = GetAllSelectedSourceItems();

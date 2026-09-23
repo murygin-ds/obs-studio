@@ -311,6 +311,8 @@ public:
 	int ResetVideo();
 	bool ResetAudio();
 
+	void StretchCaptureSourcesToCanvas();
+
 	void UpdateTitleBar();
 
 	static OBSBasic *Get();

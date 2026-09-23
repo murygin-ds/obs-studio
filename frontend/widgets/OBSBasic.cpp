@@ -1677,6 +1677,8 @@ int OBSBasic::ResetVideo()
 
 		emit CanvasResized(ovi.base_width, ovi.base_height);
 		emit OutputResized(ovi.output_width, ovi.output_height);
+
+		StretchCaptureSourcesToCanvas();
 	}
 
 	return ret;

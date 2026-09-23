@@ -379,6 +379,7 @@ void OBSApp::InitUserConfigDefaults()
 	config_set_default_bool(userConfig, "BasicWindow", "OutputPerApplicationFolders", false);
 	config_set_default_string(userConfig, "BasicWindow", "OutputDesktopFolderName", "Desktop");
 	config_set_default_bool(userConfig, "BasicWindow", "StartReplayBufferOnLaunch", false);
+	config_set_default_bool(userConfig, "BasicWindow", "StretchCaptureSources", false);
 	config_set_default_bool(userConfig, "BasicWindow", "SysTrayCloseToTray", false);
 	config_set_default_bool(userConfig, "General", "CloseToTrayAsked", false);
 	config_set_default_bool(userConfig, "BasicWindow", "SaveProjectors", false);

@@ -728,6 +728,7 @@ void OBSBasic::SetCurrentScene(OBSSource scene, bool force)
 
 	UpdateContextBar(true);
 	UpdatePreviewProgramIndicators();
+	StretchCaptureSourcesToCanvas();
 
 	if (scene) {
 		bool userSwitched = (!force && !disableSaving);

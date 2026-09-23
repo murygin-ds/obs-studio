@@ -223,6 +223,7 @@ void OBSBasic::AddSceneItem(OBSSceneItem item)
 
 	if (GetCurrentScene() == scene) {
 		ui->sources->Add(item);
+		StretchCaptureSourcesToCanvas();
 	}
 
 	SaveProject();

@@ -361,6 +361,7 @@ OBSBasicSettings::OBSBasicSettings(QWidget *parent)
 	HookWidget(ui->openStatsOnStartup,   CHECK_CHANGED,  GENERAL_CHANGED);
 	HookWidget(ui->launchAtLogin,        CHECK_CHANGED,  GENERAL_CHANGED);
 	HookWidget(ui->startReplayBufferOnLaunch, CHECK_CHANGED, GENERAL_CHANGED);
+	HookWidget(ui->stretchCaptureSources, CHECK_CHANGED, GENERAL_CHANGED);
 	HookWidget(ui->hideOBSFromCapture,   CHECK_CHANGED,  GENERAL_CHANGED);
 	HookWidget(ui->warnBeforeStreamStart,CHECK_CHANGED,  GENERAL_CHANGED);
 	HookWidget(ui->warnBeforeStreamStop, CHECK_CHANGED,  GENERAL_CHANGED);
@@ -1311,6 +1312,9 @@ void OBSBasicSettings::LoadGeneralSettings()
 	bool startReplayBufferOnLaunch =
 		config_get_bool(App()->GetUserConfig(), "BasicWindow", "StartReplayBufferOnLaunch");
 	ui->startReplayBufferOnLaunch->setChecked(startReplayBufferOnLaunch);
+
+	bool stretchCaptureSources = config_get_bool(App()->GetUserConfig(), "BasicWindow", "StretchCaptureSources");
+	ui->stretchCaptureSources->setChecked(stretchCaptureSources);
 
 #if defined(_WIN32)
 	if (ui->hideOBSFromCapture) {
@@ -3125,6 +3129,11 @@ void OBSBasicSettings::SaveGeneralSettings()
 	if (WidgetChanged(ui->startReplayBufferOnLaunch)) {
 		config_set_bool(App()->GetUserConfig(), "BasicWindow", "StartReplayBufferOnLaunch",
 				ui->startReplayBufferOnLaunch->isChecked());
+	}
+	if (WidgetChanged(ui->stretchCaptureSources)) {
+		config_set_bool(App()->GetUserConfig(), "BasicWindow", "StretchCaptureSources",
+				ui->stretchCaptureSources->isChecked());
+		main->StretchCaptureSourcesToCanvas();
 	}
 	if (WidgetChanged(ui->snappingEnabled)) {
 		config_set_bool(App()->GetUserConfig(), "BasicWindow", "SnappingEnabled",

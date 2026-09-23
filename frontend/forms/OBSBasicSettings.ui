@@ -288,6 +288,16 @@
                      </property>
                     </widget>
                    </item>
+                   <item row="5" column="1">
+                    <widget class="QCheckBox" name="stretchCaptureSources">
+                     <property name="toolTip">
+                      <string>Basic.Settings.General.StretchCaptureSources.Tooltip</string>
+                     </property>
+                     <property name="text">
+                      <string>Basic.Settings.General.StretchCaptureSources</string>
+                     </property>
+                    </widget>
+                   </item>
                   </layout>
                  </widget>
                 </item>
