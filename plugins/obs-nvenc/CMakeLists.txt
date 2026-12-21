@@ -2,7 +2,8 @@ cmake_minimum_required(VERSION 3.28...3.30)
 
 option(ENABLE_NVENC "Build NVIDIA Hardware Encoder Plugin" ON)
 option(ENABLE_NVENC_FFMPEG_IDS "Register FFmpeg encoder IDs" ON)
-mark_as_advanced(ENABLE_NVENC_FFMPEG_IDS)
+option(ENABLE_NVENC_LEGACY_SDK "Build NVENC with bundled SDK 12.1 headers (Windows driver 531.61+, not 570+)" ON)
+mark_as_advanced(ENABLE_NVENC_FFMPEG_IDS ENABLE_NVENC_LEGACY_SDK)
 
 if(NOT ENABLE_NVENC)
   target_disable_feature(obs-nvenc "NVIDIA Hardware Encoder")
@@ -17,7 +18,14 @@ if(OS_LINUX AND NOT TARGET OBS::glad)
   add_subdirectory("${CMAKE_SOURCE_DIR}/deps/glad" "${CMAKE_BINARY_DIR}/deps/glad")
 endif()
 
-find_package(FFnvcodec 12 REQUIRED)
+add_library(nvenc-sdk INTERFACE)
+if(ENABLE_NVENC_LEGACY_SDK)
+  target_include_directories(nvenc-sdk INTERFACE "${CMAKE_SOURCE_DIR}/deps/nv-codec-headers/include")
+  target_compile_definitions(nvenc-sdk INTERFACE NVENC_LEGACY_SDK)
+else()
+  find_package(FFnvcodec 12 REQUIRED)
+  target_link_libraries(nvenc-sdk INTERFACE FFnvcodec::FFnvcodec)
+endif()
 
 add_library(obs-nvenc MODULE)
 add_library(OBS::nvenc ALIAS obs-nvenc)
@@ -43,10 +51,7 @@ target_sources(
     obs-nvenc.h
 )
 
-target_link_libraries(
-  obs-nvenc
-  PRIVATE OBS::libobs OBS::opts-parser FFnvcodec::FFnvcodec $<$<PLATFORM_ID:Linux>:OBS::glad>
-)
+target_link_libraries(obs-nvenc PRIVATE OBS::libobs OBS::opts-parser nvenc-sdk $<$<PLATFORM_ID:Linux>:OBS::glad>)
 
 target_compile_definitions(obs-nvenc PRIVATE $<$<BOOL:${ENABLE_NVENC_FFMPEG_IDS}>:REGISTER_FFMPEG_IDS>)
 

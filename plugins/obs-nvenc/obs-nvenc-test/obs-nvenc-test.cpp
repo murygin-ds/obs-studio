@@ -8,6 +8,10 @@
 #include <ffnvcodec/nvEncodeAPI.h>
 #include <ffnvcodec/dynlink_loader.h>
 
+#if defined(NVENC_LEGACY_SDK) && NVENCAPI_MAJOR_VERSION != 12
+#error "Bundled NVENC SDK 12.x headers were shadowed by another ffnvcodec include path"
+#endif
+
 /*
  * Utility to check for NVENC support and capabilities.
  * Will check all GPUs and return INI-formatted results based on highest capability of all devices.

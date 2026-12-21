@@ -8,6 +8,10 @@
 #include <obs-module.h>
 #include <ffnvcodec/nvEncodeAPI.h>
 
+#if defined(NVENC_LEGACY_SDK) && NVENCAPI_MAJOR_VERSION != 12
+#error "Bundled NVENC SDK 12.x headers were shadowed by another ffnvcodec include path"
+#endif
+
 #define NVCODEC_CONFIGURED_VERSION ((NVENCAPI_MAJOR_VERSION << 4) | NVENCAPI_MINOR_VERSION)
 
 #if NVENCAPI_MAJOR_VERSION > 12 || NVENCAPI_MINOR_VERSION >= 1
