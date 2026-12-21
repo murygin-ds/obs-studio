@@ -53,33 +53,26 @@ OBSYoutubeActions::OBSYoutubeActions(QWidget *parent, Auth *auth, bool broadcast
 		[](const QString &link) { QDesktopServices::openUrl(QUrl(link)); });
 
 	ui->scheduledTime->setVisible(false);
-#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
-	connect(ui->checkScheduledLater, &QCheckBox::checkStateChanged, this,
-		[&](Qt::CheckState state)
-#else
-	connect(ui->checkScheduledLater, &QCheckBox::stateChanged, this,
-		[&](int state)
-#endif
-		{
-			const bool checked = (state == Qt::Checked);
-			ui->scheduledTime->setVisible(checked);
-			if (checked) {
-				ui->checkAutoStart->setVisible(true);
-				ui->checkAutoStop->setVisible(true);
-				ui->helpAutoStartStop->setVisible(true);
+	connect(ui->checkScheduledLater, &QCheckBox::checkStateChanged, this, [&](Qt::CheckState state) {
+		const bool checked = (state == Qt::Checked);
+		ui->scheduledTime->setVisible(checked);
+		if (checked) {
+			ui->checkAutoStart->setVisible(true);
+			ui->checkAutoStop->setVisible(true);
+			ui->helpAutoStartStop->setVisible(true);
 
-				ui->checkAutoStart->setChecked(false);
-				ui->checkAutoStop->setChecked(false);
-			} else {
-				ui->checkAutoStart->setVisible(false);
-				ui->checkAutoStop->setVisible(false);
-				ui->helpAutoStartStop->setVisible(false);
+			ui->checkAutoStart->setChecked(false);
+			ui->checkAutoStop->setChecked(false);
+		} else {
+			ui->checkAutoStart->setVisible(false);
+			ui->checkAutoStop->setVisible(false);
+			ui->helpAutoStartStop->setVisible(false);
 
-				ui->checkAutoStart->setChecked(true);
-				ui->checkAutoStop->setChecked(true);
-			}
-			UpdateOkButtonStatus();
-		});
+			ui->checkAutoStart->setChecked(true);
+			ui->checkAutoStop->setChecked(true);
+		}
+		UpdateOkButtonStatus();
+	});
 
 	ui->checkAutoStart->setVisible(false);
 	ui->checkAutoStop->setVisible(false);
@@ -642,7 +635,7 @@ void OBSYoutubeActions::SaveSettings(BroadcastDescription &broadcast)
 	config_set_string(main->activeConfiguration, "YouTube", "Latency", QT_TO_UTF8(broadcast.latency));
 	config_set_bool(main->activeConfiguration, "YouTube", "MadeForKids", broadcast.made_for_kids);
 	config_set_bool(main->activeConfiguration, "YouTube", "AutoStart", broadcast.auto_start);
-	config_set_bool(main->activeConfiguration, "YouTube", "AutoStop", broadcast.auto_start);
+	config_set_bool(main->activeConfiguration, "YouTube", "AutoStop", broadcast.auto_stop);
 	config_set_bool(main->activeConfiguration, "YouTube", "DVR", broadcast.dvr);
 	config_set_bool(main->activeConfiguration, "YouTube", "ScheduleForLater", broadcast.schedul_for_later);
 	config_set_string(main->activeConfiguration, "YouTube", "Projection", QT_TO_UTF8(broadcast.projection));
