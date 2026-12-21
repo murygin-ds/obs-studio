@@ -6,7 +6,17 @@
 #include <cstring>
 
 #include <ffnvcodec/nvEncodeAPI.h>
+
+/* Bundled headers are not on a system include path, so their unused
+ * logctx parameters would trip -Werror on GCC/Clang. */
+#ifdef __GNUC__
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+#endif
 #include <ffnvcodec/dynlink_loader.h>
+#ifdef __GNUC__
+#pragma GCC diagnostic pop
+#endif
 
 #if defined(NVENC_LEGACY_SDK) && NVENCAPI_MAJOR_VERSION != 12
 #error "Bundled NVENC SDK 12.x headers were shadowed by another ffnvcodec include path"
